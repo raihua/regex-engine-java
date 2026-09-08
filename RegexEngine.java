@@ -19,10 +19,10 @@ class State {
 }
 
 class NFAFragment {
-  public NFAFragment start;
-  public NFAFragment accepting;
+  public State start;
+  public State accepting;
 
-  public NFAFragment(NFAFragment start, NFAFragment accepting) {
+  public NFAFragment(State start, State accepting) {
     this.start = start;
     this.accepting = accepting;
   }
