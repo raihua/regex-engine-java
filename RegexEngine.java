@@ -1,40 +1,19 @@
-import java.util.HashMap;
-
 public class RegexEngine {
   public static void main(String[] args) {
     
   }
+}
 
-  class StateNode {
-    boolean isStart;
-    boolean isAccepting;
-    String value;
-    HashMap<String, StateNode> transitionTable;
+class State {
+  public static final char EPSILON = '\u03F5'; // ϵ
 
-    public StateNode(boolean isStart, boolean isAccepting, String value) {
-      this.isStart = isStart;
-      this.isAccepting = isAccepting;
-      this.value = value;
-      this.transitionTable = new HashMap<>();
-    }
+  public char symbol; // It is either character to match or EPSILON
+  public State out1; // Outgoing transition 1
+  public State out2; // Outgoing transition 2
 
-    public void addNextState(String input, StateNode nextStateNode) {
-      this.transitionTable.put(input, nextStateNode);
-    }
-
-    public StateNode transitionToNext(String input) {
-      return this.transitionTable.get(input);
-    }
-  }
-
-  class FiniteStateMachine {
-    StateNode start;
-    Boolean isAccepted;
-    String regex;
-
-    public FiniteStateMachine() {
-    
-
-    }
+  public State(char symbol, State out1, State out2) {
+    this.symbol = symbol;
+    this.out1 = out1;
+    this.out2 = out2;
   }
 }
