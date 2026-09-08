@@ -17,3 +17,13 @@ class State {
     this.out2 = out2;
   }
 }
+
+class NFAFragment {
+  public NFAFragment start;
+  public NFAFragment accepting;
+
+  public NFAFragment(NFAFragment start, NFAFragment accepting) {
+    this.start = start;
+    this.accepting = accepting;
+  }
+}
