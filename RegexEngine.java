@@ -5,6 +5,10 @@ import java.util.HashSet;
 
 public class RegexEngine {
   public static void main(String[] args) {
+
+    Boolean isVerbose = Arrays.asList(args).contains("-v");
+
+    // Get regex expression
     
   }
 }
