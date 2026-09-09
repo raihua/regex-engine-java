@@ -25,15 +25,37 @@ class State {
     this.out1 = out1;
     this.out2 = out2;
   }
+
+  public State(char symbol) {
+    this.symbol = symbol;
+    this.out1 = null;
+    this.out2 = null;
+  }
+
+  
 }
 
 class NFAFragment {
   public State start;
-  public State accepting;
+  public State exit;
 
-  public NFAFragment(State start, State accepting) {
+  public NFAFragment(State start, State exit) {
     this.start = start;
-    this.accepting = accepting;
+    this.exit = exit;
+  }
+
+  public static NFAFragment symbol(char c) {
+        State exit = new State(State.EPSILON);
+        State start = new State(c, exit, null);
+        NFAFragment fragment = new NFAFragment(start, exit);
+        return fragment;
+  }
+
+  public static NFAFragment concatenate(NFAFragment a, NFAFragment b) {
+    a.exit.out1 = b.start;
+    a.exit.symbol = State.EPSILON;
+    NFAFragment fragment = new NFAFragment(a.start, b.exit);
+    return fragment;
   }
 }
 
