@@ -25,16 +25,12 @@ public class NFAFragment_Test {
 
     @Test 
     public void concatenate_twoNFAFragments() {
-        // State exit = new State(State.EPSILON);
-        // State start = new State('a', exit, null);
-        // NFAFragment fragment = new NFAFragment(start, exit);
-        // State b = new State('b');
-        // NFAFragment sA = new NFAFragment(a, new State(State.EPSILON));
-        // NFAFragment sB = new NFAFragment(b, new State(State.EPSILON));
-        // NFAFragment ab =  NFAFragment.concatenate(sA,sB);
-        // assertEquals(sB.start, sA.exit.out1);
-        // assertEquals(State.EPSILON, sA.exit.symbol);
-        // assertEquals(sA.start, ab.start);
-        // assertEquals(sB.exit, ab.exit);
+        NFAFragment sA = NFAFragment.symbol('a');
+        NFAFragment sB = NFAFragment.symbol('b');
+        NFAFragment ab =  NFAFragment.concatenate(sA,sB);
+        assertEquals(sB.start, sA.exit.out1);
+        assertEquals(State.EPSILON, sA.exit.symbol);
+        assertEquals(sA.start, ab.start);
+        assertEquals(sB.exit, ab.exit);
     }
 }
