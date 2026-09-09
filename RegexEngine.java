@@ -1,6 +1,7 @@
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 
 public class RegexEngine {
   public static void main(String[] args) {
@@ -33,13 +34,13 @@ class NFAFragment {
 }
 
 class Parser {
-  List<Character> symbols;
+  HashSet<Character> symbols;
   String regex;
 
 
   public Parser(String regex) {
     this.regex = regex;
-    this.symbols = new ArrayList<Character>();
+    this.symbols = new HashSet<Character>();
   }
 
   public void initSymbols(String regex) {

@@ -1,5 +1,6 @@
 import static org.junit.Assert.assertEquals;
 
+import java.util.HashSet;
 import java.util.List;
 
 import org.junit.Test;
@@ -24,9 +25,9 @@ public class Parser_Test {
     public void initSymbols_initialisesCorrectly() {
         String regex = "ab*c|s";
         Parser parser = new Parser(regex);
-        List<Character> expected = List.of('a', 'b', 'c', 's');
+        HashSet<Character> expected = new HashSet<>(List.of('a', 'b', 'c', 's'));
         parser.initSymbols(regex);
-        List<Character> result = parser.symbols;
+        HashSet<Character> result = parser.symbols;
         assertEquals(expected, result);
     }
 }
