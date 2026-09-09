@@ -1,3 +1,7 @@
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Arrays;
+
 public class RegexEngine {
   public static void main(String[] args) {
     
@@ -26,4 +30,37 @@ class NFAFragment {
     this.start = start;
     this.accepting = accepting;
   }
+}
+
+class Parser {
+  List<Character> symbols;
+  String regex;
+
+
+  public Parser(String regex) {
+    this.regex = regex;
+    this.symbols = new ArrayList<Character>();
+  }
+
+  public void initSymbols(String regex) {
+    for (char symbol: regex.toCharArray()) {
+      if (symbol != '*' && symbol != '.' && symbol != '|' && symbol != '('
+        && symbol != ')' && symbol != '+'
+      ) {
+        symbols.add(symbol);
+      }
+    }
+  }
+  
+  // public static NFAFragment regexToPostFix() {
+    
+  // }
+
+  // public static String applyExpilicitConcatenationSymbols(String regex) {
+  //   StringBuilder output = new StringBuilder();
+
+  //   for (char symbol: regex.toCharArray()) {
+      
+  //   }
+  // }
 }
