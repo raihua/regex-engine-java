@@ -81,36 +81,22 @@ class Parser {
 
   public static String insertConcat(String regex) {
     StringBuilder output = new StringBuilder();
-
-    Character previous = null;
     for (int i = 0; i < regex.length(); i++) {
-      char currentCharacter = regex.charAt(i);
-
-      if (previous != null && isSymbol(currentCharacter)) {
-        // cases: a.b
-        if (isSymbol(previous)) {
-          output.append('.');
-        } else if (previous == ')' || previous == '*' || previous == '+') {
-          // cases: ).a, *.a, +.a
-          output.append('.');
-        }
-      } else if (previous != null && !isSymbol(currentCharacter)) {
-        // cases: operator . operator
-        if (!isSymbol(previous)) {
-          output.append('.');
-        }
-
-        // cases a.operator
-        if (isSymbol(previous)) {
-          if (currentCharacter == '(') {
-            output.append('.');
-          }
-        }
+      char current = regex.charAt(i);
+      if (i > 0 && endsOperand(regex.charAt(i - 1)) && startsOperand(current)) {
+        output.append('.');
       }
-      output.append(currentCharacter);
-      previous = currentCharacter;
+      output.append(current);
     }
     return output.toString();
+  }
+
+  private static boolean endsOperand(char c) {
+    return isSymbol(c) || c == ')' || c == '*' || c == '+';
+  }
+
+  private static boolean startsOperand(char c) {
+    return isSymbol(c) || c == '(';
   }
 
   public static boolean isSymbol(Character c) {
