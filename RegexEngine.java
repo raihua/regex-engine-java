@@ -9,7 +9,7 @@ public class RegexEngine {
     Boolean isVerbose = Arrays.asList(args).contains("-v");
 
     // Get regex expression
-    
+
   }
 }
 
@@ -32,7 +32,6 @@ class State {
     this.out2 = null;
   }
 
-  
 }
 
 class NFAFragment {
@@ -45,10 +44,10 @@ class NFAFragment {
   }
 
   public static NFAFragment symbol(char c) {
-        State exit = new State(State.EPSILON);
-        State start = new State(c, exit, null);
-        NFAFragment fragment = new NFAFragment(start, exit);
-        return fragment;
+    State exit = new State(State.EPSILON);
+    State start = new State(c, exit, null);
+    NFAFragment fragment = new NFAFragment(start, exit);
+    return fragment;
   }
 
   public static NFAFragment concatenate(NFAFragment a, NFAFragment b) {
@@ -63,22 +62,21 @@ class Parser {
   HashSet<Character> symbols;
   String regex;
 
-
   public Parser(String regex) {
     this.regex = regex;
     this.symbols = new HashSet<Character>();
   }
 
   public void initSymbols(String regex) {
-    for (char c: regex.toCharArray()) {
+    for (char c : regex.toCharArray()) {
       if (isSymbol(c)) {
         symbols.add(c);
       }
     }
   }
-  
+
   // public static NFAFragment regexToPostFix() {
-    
+
   // }
 
   public static String insertConcat(String regex) {
@@ -89,26 +87,26 @@ class Parser {
       char currentCharacter = regex.charAt(i);
 
       if (previous != null && isSymbol(currentCharacter)) {
+        // cases: a.b
         if (isSymbol(previous)) {
           output.append('.');
-        } else if (previous == ')') {
-          output.append('.');
-        } else if (previous == '*' || previous == '+') {
+        } else if (previous == ')' || previous == '*' || previous == '+') {
+          // cases: ).a, *.a, +.a
           output.append('.');
         }
       } else if (previous != null && !isSymbol(currentCharacter)) {
-        if (!isSymbol(currentCharacter)) {
-          if (!isSymbol(previous)) {
+        // cases: operator . operator
+        if (!isSymbol(previous)) {
+          output.append('.');
+        }
+
+        // cases a.operator
+        if (isSymbol(previous)) {
+          if (currentCharacter == '(') {
             output.append('.');
-          }
-          if (isSymbol(previous)) {
-            if (currentCharacter == '(') {
-              output.append('.');
-            }
           }
         }
       }
-
       output.append(currentCharacter);
       previous = currentCharacter;
     }
@@ -121,6 +119,6 @@ class Parser {
     }
 
     return c != '*' && c != '.' && c != '|' && c != '('
-      && c != ')' && c != '+';
+        && c != ')' && c != '+';
   }
 }
