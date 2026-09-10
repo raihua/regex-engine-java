@@ -88,9 +88,24 @@ class Parser {
     for (int i = 0; i < regex.length(); i++) {
       char currentCharacter = regex.charAt(i);
 
-      if (isSymbol(currentCharacter)) {
+      if (previous != null && isSymbol(currentCharacter)) {
         if (isSymbol(previous)) {
           output.append('.');
+        } else if (previous == ')') {
+          output.append('.');
+        } else if (previous == '*' || previous == '+') {
+          output.append('.');
+        }
+      } else if (previous != null && !isSymbol(currentCharacter)) {
+        if (!isSymbol(currentCharacter)) {
+          if (!isSymbol(previous)) {
+            output.append('.');
+          }
+          if (isSymbol(previous)) {
+            if (currentCharacter == '(') {
+              output.append('.');
+            }
+          }
         }
       }
 
@@ -104,6 +119,7 @@ class Parser {
     if (c == null) {
       return false;
     }
+
     return c != '*' && c != '.' && c != '|' && c != '('
       && c != ')' && c != '+';
   }
