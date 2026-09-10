@@ -97,4 +97,20 @@ public class NFAFragment_Test {
         String actual = Parser.insertConcat(regex);
         assertEquals(expected, actual);
     }
+
+    @Test 
+    public void insertConcatChar_9() {
+        String regex = "(a|b)*";
+        String expected = "(a|b)*";
+        String actual = Parser.insertConcat(regex);
+        assertEquals(expected, actual);
+    }
+
+    @Test 
+    public void insertConcatChar_10() {
+        String regex = "a|(b)";
+        String expected = "a|(b)";
+        String actual = Parser.insertConcat(regex);
+        assertEquals(expected, actual);
+    }
 }
