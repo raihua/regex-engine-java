@@ -70,11 +70,9 @@ class Parser {
   }
 
   public void initSymbols(String regex) {
-    for (char symbol: regex.toCharArray()) {
-      if (symbol != '*' && symbol != '.' && symbol != '|' && symbol != '('
-        && symbol != ')' && symbol != '+'
-      ) {
-        symbols.add(symbol);
+    for (char c: regex.toCharArray()) {
+      if (isSymbol(c)) {
+        symbols.add(c);
       }
     }
   }
@@ -83,11 +81,16 @@ class Parser {
     
   // }
 
-  // public static String applyExpilicitConcatenationSymbols(String regex) {
-  //   StringBuilder output = new StringBuilder();
+  public static String insertConcat(String regex) {
+    StringBuilder output = new StringBuilder();
 
-  //   for (char symbol: regex.toCharArray()) {
-      
-  //   }
-  // }
+    for (char symbol: regex.toCharArray()) {
+
+    }
+  }
+
+  public static boolean isSymbol(char c) {
+      return c != '*' && c != '.' && c != '|' && c != '('
+        && c != ')' && c != '+';
+  }
 }
