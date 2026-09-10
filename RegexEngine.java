@@ -59,26 +59,6 @@ class NFAFragment {
 }
 
 class Parser {
-  HashSet<Character> symbols;
-  String regex;
-
-  public Parser(String regex) {
-    this.regex = regex;
-    this.symbols = new HashSet<Character>();
-  }
-
-  public void initSymbols(String regex) {
-    for (char c : regex.toCharArray()) {
-      if (isSymbol(c)) {
-        symbols.add(c);
-      }
-    }
-  }
-
-  // public static NFAFragment regexToPostFix() {
-
-  // }
-
   public static String insertConcat(String regex) {
     StringBuilder output = new StringBuilder();
     for (int i = 0; i < regex.length(); i++) {
