@@ -69,4 +69,18 @@ public class NFAFragment_Test {
         assertSame(innerBStart, unionAB.start.out2);
         assertSame(unionABInnerAExit, unionABInnerBExit);
     }
+
+    @Test
+    public void plus_a() {
+        NFAFragment a = NFAFragment.symbol('a');
+        NFAFragment aPlus = NFAFragment.plus(a);
+        assertEquals('a', aPlus.start.symbol);
+        assertEquals(State.EPSILON, aPlus.start.out1.symbol);
+
+        assertEquals(State.EPSILON, aPlus.start.out1.out1.symbol);
+        assertEquals('a', aPlus.start.out1.out2.symbol);
+
+        assertEquals(aPlus.exit, aPlus.start.out1.out1.out2);
+        assertEquals(State.EPSILON, aPlus.start.out1.out1.out2.symbol);
+    }
 }
