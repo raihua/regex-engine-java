@@ -50,4 +50,23 @@ public class NFAFragment_Test {
         assertSame(innerStart, inner.exit.out2);
         assertSame(aStar.exit, innerExit.out1);
     }
+
+    @Test 
+    public void union_ab() {
+        NFAFragment innerA = NFAFragment.symbol('a');
+        State innerAStart = innerA.start;
+
+        NFAFragment innerB = NFAFragment.symbol('b');
+        State innerBStart = innerB.start;
+
+        NFAFragment unionAB = NFAFragment.union(innerA, innerB);
+
+        State unionABInnerAExit = unionAB.start.out1.out1.out1;
+        State unionABInnerBExit = unionAB.start.out2.out1.out1;
+
+        assertEquals(State.EPSILON, unionAB.start.symbol);
+        assertSame(innerAStart, unionAB.start.out1);
+        assertSame(innerBStart, unionAB.start.out2);
+        assertSame(unionABInnerAExit, unionABInnerBExit);
+    }
 }
