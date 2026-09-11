@@ -1,6 +1,8 @@
 import java.util.List;
+import java.util.Stack;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 
 public class RegexEngine {
@@ -59,6 +61,50 @@ class NFAFragment {
 }
 
 class Parser {
+  private static final HashMap<Character, Integer> PRECEDENCE = new HashMap<>();
+
+  public Parser() {
+    PRECEDENCE.put('*', 3);
+    PRECEDENCE.put('+', 3);
+    PRECEDENCE.put('.', 2);
+    PRECEDENCE.put('|', 1);
+  }
+
+  public static boolean hasHigherOrEqualPrecedence(Character op1, Character op2) {
+    return PRECEDENCE.getOrDefault(op1, 0) >= PRECEDENCE.getOrDefault(op2, 0);
+  }
+  
+  public static String regexToPostfix(String regex) {
+    String regexWithConcats = insertConcat(regex);
+
+    StringBuilder out = new StringBuilder();
+    Stack<Character> operatorQueue = new Stack<>();
+
+    for (int i = 0; i < regexWithConcats.length(); i++) {
+      char currentChar = regexWithConcats.charAt(i);
+
+      if (isSymbol(currentChar)) {
+        out.append(currentChar);
+      } else {
+        if (!operatorQueue.isEmpty()) {
+          char lastOp = operatorQueue.peek();
+          if (hasHigherOrEqualPrecedence(currentChar, lastOp)) {
+            while (!operatorQueue.isEmpty()) {
+              out.append(operatorQueue.pop());
+            }
+          }
+        }
+        operatorQueue.add(currentChar);
+      }
+    }
+
+    while (!operatorQueue.isEmpty()) {
+      out.append(operatorQueue.pop());
+    }
+
+    return out.toString();
+  }
+
   public static String insertConcat(String regex) {
     StringBuilder output = new StringBuilder();
     for (int i = 0; i < regex.length(); i++) {
