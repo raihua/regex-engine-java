@@ -1,19 +1,31 @@
 import java.util.Stack;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Scanner;
 
-/** 
- * A program that parses a basic regular expression from standard input to 
- * generate an epsilon non deterministic finite automata then evaluates 
+/**
+ * A program that parses a basic regular expression from standard input to
+ * generate an epsilon non deterministic finite automata then evaluates
  * further input against that.
  */
 public class RegexEngine {
   public static void main(String[] args) {
 
     Boolean isVerbose = Arrays.asList(args).contains("-v");
+    Scanner sc = new Scanner(System.in);
 
-    // Get regex expression
+    String chosenRegex = sc.nextLine();
+    // TODO: constructed nfa from chosen regex
+    System.out.println("ready");
 
+    while (true) {
+      // User regex input
+      String regex = sc.nextLine();
+
+      // TODO: Validate regex against constructed nfa
+      // boolean isRegexAccepted = validateRegex(nfa, regex);
+      System.out.println("true"); // isRegexAccepted
+    }
   }
 }
 
@@ -89,7 +101,7 @@ class NFAFragment {
   }
 
   /**
-   * {@return a new NFA fragment representing the alternation (OR) of two 
+   * {@return a new NFA fragment representing the alternation (OR) of two
    * fragments.}
    */
   public static NFAFragment union(NFAFragment a, NFAFragment b) {
@@ -113,7 +125,7 @@ class NFAFragment {
 }
 
 /**
- * Preprocesses regular expressions into postfix notation using the 
+ * Preprocesses regular expressions into postfix notation using the
  * shunting-yard algorithm.
  */
 class Parser {
@@ -160,8 +172,8 @@ class Parser {
         }
       } else {
         // Handle operators (*, +, ., |)
-        while (!operatorStack.isEmpty() 
-            && operatorStack.peek() != '(' 
+        while (!operatorStack.isEmpty()
+            && operatorStack.peek() != '('
             && hasPrecedence(operatorStack.peek(), currentChar)) {
           output.append(operatorStack.pop());
         }
@@ -175,7 +187,6 @@ class Parser {
 
     return output.toString();
   }
-
 
   /** {@return an explicitly concatenated regex.} */
   public static String insertConcat(String regex) {
@@ -199,7 +210,6 @@ class Parser {
     return isSymbol(c) || c == ')' || c == '*' || c == '+';
   }
 
-  
   /** {@return true if the character can mark the start of an operand.} */
   private static boolean startsOperand(char c) {
     return isSymbol(c) || c == '(';
