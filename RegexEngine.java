@@ -178,7 +178,7 @@ class Parser {
 
 
   /** {@return an explicitly concatenated regex.} */
-  private static String insertConcat(String regex) {
+  public static String insertConcat(String regex) {
     StringBuilder output = new StringBuilder();
 
     for (int i = 0; i < regex.length(); i++) {
