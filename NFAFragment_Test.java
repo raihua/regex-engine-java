@@ -66,7 +66,8 @@ public class NFAFragment_Test {
         assertEquals(State.EPSILON, unionAB.start.symbol);
         assertSame(innerAStart, unionAB.start.out1);
         assertSame(innerBStart, unionAB.start.out2);
-        assertSame(unionABInnerAExit, unionABInnerBExit);
+        assertSame(unionAB.exit, unionABInnerAExit);
+        assertSame(unionAB.exit, unionABInnerBExit);
     }
 
     @Test
