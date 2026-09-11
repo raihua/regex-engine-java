@@ -1,4 +1,5 @@
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertSame;
 
 
@@ -32,5 +33,21 @@ public class NFAFragment_Test {
         assertEquals(State.EPSILON, sA.exit.symbol);
         assertEquals(sA.start, ab.start);
         assertEquals(sB.exit, ab.exit);
+    }
+
+    @Test
+    public void star_symbol() {
+        NFAFragment inner = NFAFragment.symbol('a');
+        State innerStart = inner.start;
+        State innerExit = inner.exit;
+
+        NFAFragment aStar = NFAFragment.star(inner);
+
+        assertEquals(State.EPSILON, aStar.start.symbol);
+        assertSame(innerStart, aStar.start.out1);
+        assertSame(aStar.exit, aStar.start.out2);
+        assertSame(innerStart, innerExit.out2);
+        assertSame(innerStart, inner.exit.out2);
+        assertSame(aStar.exit, innerExit.out1);
     }
 }

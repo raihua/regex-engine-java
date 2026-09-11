@@ -58,6 +58,15 @@ class NFAFragment {
     NFAFragment fragment = new NFAFragment(a.start, b.exit);
     return fragment;
   }
+
+  public static NFAFragment star(NFAFragment a) {
+    State f = new State(State.EPSILON);
+    a.exit.out2 = a.start;
+    a.exit.out1 = f;
+    State q = new State(State.EPSILON, a.start, f);
+    NFAFragment fragment = new NFAFragment(q, f);
+    return fragment;
+  }
 }
 
 class Parser {
