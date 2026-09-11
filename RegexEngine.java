@@ -67,6 +67,17 @@ class NFAFragment {
     NFAFragment fragment = new NFAFragment(q, f);
     return fragment;
   }
+
+  public static NFAFragment union(NFAFragment a, NFAFragment b) {
+    State f = new State(State.EPSILON);
+    a.exit = f;
+    a.exit.symbol = State.EPSILON;
+    b.exit = f;
+    b.exit.symbol = State.EPSILON;
+    State q = new State(State.EPSILON, a.start, b.start);
+    NFAFragment fragment = new NFAFragment(q, f);
+    return fragment;
+  }
 }
 
 class Parser {
