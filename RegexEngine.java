@@ -1,9 +1,6 @@
-import java.util.List;
 import java.util.Stack;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 
 public class RegexEngine {
   public static void main(String[] args) {
