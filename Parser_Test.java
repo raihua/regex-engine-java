@@ -6,7 +6,7 @@ public class Parser_Test {
     @Test 
     public void regexToPostFix_1() {
         String regex = "a.b*|c";
-        String expected = "ab.*c|";
+        String expected = "ab*.c|";
         String actual = Parser.regexToPostfix(regex);
         assertEquals(expected, actual);
     }
