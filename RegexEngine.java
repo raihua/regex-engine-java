@@ -55,6 +55,7 @@ class NFAFragment {
   public static NFAFragment concatenate(NFAFragment a, NFAFragment b) {
     a.exit.out1 = b.start;
     a.exit.symbol = State.EPSILON;
+    
     NFAFragment fragment = new NFAFragment(a.start, b.exit);
     return fragment;
   }
@@ -77,6 +78,10 @@ class NFAFragment {
     State q = new State(State.EPSILON, a.start, b.start);
     NFAFragment fragment = new NFAFragment(q, f);
     return fragment;
+  }
+
+  public static NFAFragment plus(NFAFragment a) {
+    return concatenate(a, star(a));
   }
 }
 
