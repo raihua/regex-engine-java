@@ -35,9 +35,9 @@ public class RegexEngine {
  */
 class State {
   public static final char EPSILON = '\u03F5'; // ϵ
-  public char symbol; // It is either a character to match or EPSILON
-  public State out1; // Outgoing transition 1
-  public State out2; // Outgoing transition 2
+  char symbol; // It is either a character to match or EPSILON
+  State out1; // Outgoing transition 1
+  State out2; // Outgoing transition 2
 
   public State(char symbol, State out1, State out2) {
     this.symbol = symbol;
