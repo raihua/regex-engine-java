@@ -94,9 +94,6 @@ class Parser {
     PRECEDENCE.put('|', 1);
   }
 
-  public Parser() {
-  }
-
   public static boolean hasHigherOrEqualPrecedence(Character op1, Character op2) {
     return PRECEDENCE.getOrDefault(op1, 0) >= PRECEDENCE.getOrDefault(op2, 0);
   }
