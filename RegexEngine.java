@@ -87,12 +87,14 @@ class NFAFragment {
 
 class Parser {
   private static final HashMap<Character, Integer> PRECEDENCE = new HashMap<>();
-
-  public Parser() {
+  static  {
     PRECEDENCE.put('*', 3);
     PRECEDENCE.put('+', 3);
     PRECEDENCE.put('.', 2);
     PRECEDENCE.put('|', 1);
+  }
+
+  public Parser() {
   }
 
   public static boolean hasHigherOrEqualPrecedence(Character op1, Character op2) {
@@ -116,10 +118,12 @@ class Parser {
           if (hasHigherOrEqualPrecedence(currentChar, lastOp)) {
             while (!operatorQueue.isEmpty()) {
               out.append(operatorQueue.pop());
+              out.append(currentChar);
             }
           }
+        } else {
+          operatorQueue.add(currentChar);
         }
-        operatorQueue.add(currentChar);
       }
     }
 
