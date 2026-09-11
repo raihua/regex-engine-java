@@ -11,7 +11,7 @@ import java.util.Scanner;
 public class RegexEngine {
   public static void main(String[] args) {
 
-    Boolean isVerbose = Arrays.asList(args).contains("-v");
+    boolean isVerbose = Arrays.asList(args).contains("-v");
     Scanner sc = new Scanner(System.in);
 
     String chosenRegex = sc.nextLine();
@@ -106,9 +106,9 @@ class NFAFragment {
    */
   public static NFAFragment union(NFAFragment a, NFAFragment b) {
     State f = new State(State.EPSILON);
-    a.exit = f;
+    a.exit.out1 = f;
     a.exit.symbol = State.EPSILON;
-    b.exit = f;
+    b.exit.out1 = f;
     b.exit.symbol = State.EPSILON;
     State q = new State(State.EPSILON, a.start, b.start);
 
