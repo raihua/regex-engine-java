@@ -31,6 +31,8 @@ public class Parser_Test {
         RegexEngine.NFAFragment constructedNfa 
             = RegexEngine.Parser.constructNfa(regex);
 
+        // TODO: Update the below once a matcher is implemented.
+
         assertEquals(RegexEngine.NFAConverter.getStates(
             unionABStarCPlus).size(), 
             RegexEngine.NFAConverter.getStates(constructedNfa).size());
