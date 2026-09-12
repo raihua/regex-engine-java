@@ -1,7 +1,13 @@
 import java.util.Stack;
+import java.lang.reflect.Array;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Scanner;
+import java.util.Set;
 
 /**
  * A program that parses a basic regular expression from standard input to
@@ -25,6 +31,39 @@ public class RegexEngine {
       // TODO: Validate regex against constructed nfa
       // boolean isRegexAccepted = validateRegex(nfa, regex);
       System.out.println("true"); // isRegexAccepted
+    }
+  }
+
+  /** Utility class for performing algorithms on NFA fragments. */
+  static class NFAConverter {
+    /** 
+     * {@return the set of all reachable states from state s 
+     * via epsilon transitions.} 
+     * */
+    public static Set<State> epsilonClosure(State state) {
+      Set<State> closure = new HashSet<>();
+      Deque<State> stack = new ArrayDeque<>();
+
+      stack.push(state);
+      closure.add(state);
+
+      while (!stack.isEmpty()) {
+        State current = stack.pop();
+
+        // Only epsilon states have outgoing edges that consume no input.
+        // If current consumes input, skip.
+        if (current.symbol != State.EPSILON) {
+          continue;
+        }
+
+        for (State neighbour : new State[] {current.out1, current.out2}) {
+          if (neighbour != null && closure.add(neighbour)) {
+            stack.push(neighbour);
+          }
+        }
+      }
+
+      return closure;
     }
   }
 
