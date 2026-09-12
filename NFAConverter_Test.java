@@ -4,6 +4,8 @@ import static org.junit.Assert.assertTrue;
 import java.util.Set;
 import org.junit.Test;
 
+import RegexEngine.NFAFragment;
+
 public class NFAConverter_Test {
   @Test
   public void epsilonClosure_unionStart_reachesBothBranches() {
@@ -31,5 +33,25 @@ public class NFAConverter_Test {
     Set<RegexEngine.State> expected = Set.of(star.start, star.start.out1, star.exit);
 
     assertEquals(expected, RegexEngine.NFAConverter.epsilonClosure(star.start));
+  }
+
+  @Test
+  public void getSymbols_regex_1() {
+    RegexEngine.NFAFragment a = RegexEngine.NFAFragment.symbol('a');
+    RegexEngine.NFAFragment b = RegexEngine.NFAFragment.symbol('b');
+    RegexEngine.NFAFragment c = RegexEngine.NFAFragment.symbol('c');
+    RegexEngine.NFAFragment bStar = RegexEngine.NFAFragment.star(b);
+    RegexEngine.NFAFragment abStar = RegexEngine.NFAFragment
+        .concatenate(a, bStar);
+    RegexEngine.NFAFragment cPlus = RegexEngine.NFAFragment.plus(c);
+
+    //(ab)*|c+
+    RegexEngine.NFAFragment unionABStarCPlus = RegexEngine.NFAFragment.union(
+        abStar, cPlus);
+
+    Set<Character> expected = Set.of(RegexEngine.State.EPSILON, 'a', 'b', 'c');
+    Set<Character> actual = RegexEngine.NFAConverter.getSymbols(
+        unionABStarCPlus);
+    assertEquals(expected, actual);
   }
 }
