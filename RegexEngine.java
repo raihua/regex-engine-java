@@ -1,10 +1,5 @@
 import java.util.Stack;
-
-import javax.swing.text.Style;
-
-import java.lang.reflect.Array;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
@@ -25,10 +20,6 @@ public class RegexEngine {
     boolean isVerbose = Arrays.asList(args).contains("-v");
     Scanner sc = new Scanner(System.in);
 
-    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-      sc.close();
-    }));
-
     String chosenRegex = sc.nextLine();
     NFAFragment constructedNFA = Parser.constructNfa(chosenRegex);
     Enfa enfaCopy = new Enfa(constructedNFA);
@@ -40,8 +31,14 @@ public class RegexEngine {
 
     while (true) {
       // User regex input
-      String testInput = sc.nextLine();
-      boolean isMatch = NFAConverter.matches(constructedNFA, testInput, isVerbose);
+      try {
+        while (sc.hasNextLine()) {
+          String testInput = sc.nextLine();
+          boolean isMatch = NFAConverter.matches(constructedNFA, testInput, isVerbose);
+        }
+      } finally {
+        sc.close();
+      }
     }
   }
 
