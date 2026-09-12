@@ -10,7 +10,7 @@
             "request": "launch",
             "mainClass": "RegexEngine",
             "projectName": "edc-a1_958cf9bb",
-            "args": "-v"
+            // "args": "-v"
         },
         {
             "type": "java",

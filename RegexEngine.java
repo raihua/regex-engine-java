@@ -22,21 +22,26 @@ import java.util.Set;
  */
 public class RegexEngine {
   public static void main(String[] args) {
-
     boolean isVerbose = Arrays.asList(args).contains("-v");
     Scanner sc = new Scanner(System.in);
 
+    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+      sc.close();
+    }));
+
     String chosenRegex = sc.nextLine();
-    // TODO: constructed nfa from chosen regex
+    NFAFragment constructedNFA = Parser.constructNfa(chosenRegex);
+    Enfa enfaCopy = new Enfa(constructedNFA);
+    if (isVerbose) {
+      System.out.println(enfaCopy);
+    }
     System.out.println("ready");
+    System.out.flush();
 
-    while (true) {
+    while (sc.hasNextLine()) {
       // User regex input
-      String regex = sc.nextLine();
-
-      // TODO: Validate regex against constructed nfa
-      // boolean isRegexAccepted = validateRegex(nfa, regex);
-      System.out.println("true"); // isRegexAccepted
+      String testInput = sc.nextLine();
+      boolean isMatch = NFAConverter.matches(constructedNFA, testInput, isVerbose);
     }
   }
 
