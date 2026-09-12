@@ -2,5 +2,5 @@
 
 ## Student Details
 
-Name: Peter Trinh
+Name: Peter Trinh\
 Student ID: a1773884
