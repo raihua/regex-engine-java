@@ -7,9 +7,9 @@ import org.junit.Test;
 public class NFAFragment_Test {
     @Test 
     public void constructor_NFAFragmentCreated() {
-        State start = new State('A', null, null);
-        State accepting = new State('B', null, null);
-        NFAFragment fragment = new NFAFragment(start, accepting);
+        RegexEngine.State start = new RegexEngine.State('A', null, null);
+        RegexEngine.State accepting = new RegexEngine.State('B', null, null);
+        RegexEngine.NFAFragment fragment = new RegexEngine.NFAFragment(start, accepting);
         
         assertSame(start, fragment.start);
         assertSame(accepting, fragment.exit);
@@ -17,32 +17,32 @@ public class NFAFragment_Test {
 
     @Test 
     public void symbol_Created() {
-        NFAFragment symbol = NFAFragment.symbol('a');
+        RegexEngine.NFAFragment symbol = RegexEngine.NFAFragment.symbol('a');
         assertEquals('a', symbol.start.symbol);
-        assertEquals(State.EPSILON, symbol.exit.symbol);
+        assertEquals(RegexEngine.State.EPSILON, symbol.exit.symbol);
         assertSame(symbol.exit, symbol.start.out1);
     }
 
     @Test 
     public void concatenate_twoNFAFragments() {
-        NFAFragment sA = NFAFragment.symbol('a');
-        NFAFragment sB = NFAFragment.symbol('b');
-        NFAFragment ab =  NFAFragment.concatenate(sA,sB);
+        RegexEngine.NFAFragment sA = RegexEngine.NFAFragment.symbol('a');
+        RegexEngine.NFAFragment sB = RegexEngine.NFAFragment.symbol('b');
+        RegexEngine.NFAFragment ab =  RegexEngine.NFAFragment.concatenate(sA,sB);
         assertEquals(sB.start, sA.exit.out1);
-        assertEquals(State.EPSILON, sA.exit.symbol);
+        assertEquals(RegexEngine.State.EPSILON, sA.exit.symbol);
         assertEquals(sA.start, ab.start);
         assertEquals(sB.exit, ab.exit);
     }
 
     @Test
     public void star_symbol() {
-        NFAFragment inner = NFAFragment.symbol('a');
-        State innerStart = inner.start;
-        State innerExit = inner.exit;
+        RegexEngine.NFAFragment inner = RegexEngine.NFAFragment.symbol('a');
+        RegexEngine.State innerStart = inner.start;
+        RegexEngine.State innerExit = inner.exit;
 
-        NFAFragment aStar = NFAFragment.star(inner);
+        RegexEngine.NFAFragment aStar = RegexEngine.NFAFragment.star(inner);
 
-        assertEquals(State.EPSILON, aStar.start.symbol);
+        assertEquals(RegexEngine.State.EPSILON, aStar.start.symbol);
         assertSame(innerStart, aStar.start.out1);
         assertSame(aStar.exit, aStar.start.out2);
         assertSame(innerStart, innerExit.out2);
@@ -52,18 +52,18 @@ public class NFAFragment_Test {
 
     @Test 
     public void union_ab() {
-        NFAFragment innerA = NFAFragment.symbol('a');
-        State innerAStart = innerA.start;
+        RegexEngine.NFAFragment innerA = RegexEngine.NFAFragment.symbol('a');
+        RegexEngine.State innerAStart = innerA.start;
 
-        NFAFragment innerB = NFAFragment.symbol('b');
-        State innerBStart = innerB.start;
+        RegexEngine.NFAFragment innerB = RegexEngine.NFAFragment.symbol('b');
+        RegexEngine.State innerBStart = innerB.start;
 
-        NFAFragment unionAB = NFAFragment.union(innerA, innerB);
+        RegexEngine.NFAFragment unionAB = RegexEngine.NFAFragment.union(innerA, innerB);
 
-        State unionABInnerAExit = unionAB.start.out1.out1.out1;
-        State unionABInnerBExit = unionAB.start.out2.out1.out1;
+        RegexEngine.State unionABInnerAExit = unionAB.start.out1.out1.out1;
+        RegexEngine.State unionABInnerBExit = unionAB.start.out2.out1.out1;
 
-        assertEquals(State.EPSILON, unionAB.start.symbol);
+        assertEquals(RegexEngine.State.EPSILON, unionAB.start.symbol);
         assertSame(innerAStart, unionAB.start.out1);
         assertSame(innerBStart, unionAB.start.out2);
         assertSame(unionAB.exit, unionABInnerAExit);
@@ -72,15 +72,15 @@ public class NFAFragment_Test {
 
     @Test
     public void plus_a() {
-        NFAFragment a = NFAFragment.symbol('a');
-        NFAFragment aPlus = NFAFragment.plus(a);
+        RegexEngine.NFAFragment a = RegexEngine.NFAFragment.symbol('a');
+        RegexEngine.NFAFragment aPlus = RegexEngine.NFAFragment.plus(a);
         assertEquals('a', aPlus.start.symbol);
-        assertEquals(State.EPSILON, aPlus.start.out1.symbol);
+        assertEquals(RegexEngine.State.EPSILON, aPlus.start.out1.symbol);
 
-        assertEquals(State.EPSILON, aPlus.start.out1.out1.symbol);
+        assertEquals(RegexEngine.State.EPSILON, aPlus.start.out1.out1.symbol);
         assertEquals('a', aPlus.start.out1.out2.symbol);
 
         assertEquals(aPlus.exit, aPlus.start.out1.out1.out2);
-        assertEquals(State.EPSILON, aPlus.start.out1.out1.out2.symbol);
+        assertEquals(RegexEngine.State.EPSILON, aPlus.start.out1.out1.out2.symbol);
     }
 }
