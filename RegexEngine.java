@@ -1,4 +1,7 @@
 import java.util.Stack;
+
+import javax.swing.text.Style;
+
 import java.lang.reflect.Array;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -48,7 +51,7 @@ public class RegexEngine {
       this.symbols = NFAConverter.getSymbols(nfa);
       this.states = new LinkedHashMap<>();
 
-      int i = 0;
+      int i = 1;
       for (State s : NFAConverter.getStates(nfa)) {
         if (s == nfa.start) {
           this.states.put(s, ">q" + i++);
@@ -83,250 +86,298 @@ public class RegexEngine {
       StringBuilder output = new StringBuilder();
 
       output.append(String.format("%-8s", " "));
-      for (char c: symbols) {
+      for (char c : symbols) {
         String symbolLabel = String.format("%-8s", c);
         output.append(symbolLabel);
       }
 
       output.append('\n');
 
-      for (State s: transitionTable.keySet()) {
+      for (State s : transitionTable.keySet()) {
         String stateLabel = String.format("%-8s", states.get(s));
         output.append(stateLabel);
 
-        for (char c: symbols) {
-            Set<State> sTransitions = s.getTransitions(c);
+        for (char c : symbols) {
+          Set<State> sTransitions = s.getTransitions(c);
 
-            for (State sOut: sTransitions) {
-              StringBuilder sOutSet = new StringBuilder();
-              String nextStateLabel = String.format("%s", states.get(sOut));
-              sOutSet.append(nextStateLabel);
-              output.append(sOutSet.toString());
-            }
+          for (State sOut : sTransitions) {
+            StringBuilder sOutSet = new StringBuilder();
+            String nextStateLabel = String.format("%s", states.get(sOut));
+            sOutSet.append(nextStateLabel);
+            output.append(sOutSet.toString());
           }
-          output.append('\n');
+        }
+        output.append('\n');
+      }
+
+      return output.toString();
+    }
+  }
+
+  /** Utility class for performing algorithms on NFA fragments. */
+  static class NFAConverter {
+    /**
+     * {@return the set of all reachable states from state s
+     * via epsilon transitions.}
+     */
+    public static Set<State> epsilonClosure(State state) {
+      Set<State> closure = new HashSet<>();
+      Deque<State> stack = new ArrayDeque<>();
+
+      stack.push(state);
+      closure.add(state);
+
+      while (!stack.isEmpty()) {
+        State current = stack.pop();
+
+        // Only epsilon states have outgoing edges that consume no input.
+        // If current consumes input, skip.
+        if (current.symbol != State.EPSILON) {
+          continue;
         }
 
-        return output.toString();
+        for (State neighbour : new State[] { current.out1, current.out2 }) {
+          if (neighbour != null && closure.add(neighbour)) {
+            stack.push(neighbour);
+          }
+        }
       }
+
+      return closure;
     }
 
-    /** Utility class for performing algorithms on NFA fragments. */
-    static class NFAConverter {
-      /**
-       * {@return the set of all reachable states from state s
-       * via epsilon transitions.}
-       */
-      public static Set<State> epsilonClosure(State state) {
-        Set<State> closure = new HashSet<>();
-        Deque<State> stack = new ArrayDeque<>();
+    public static void nfaToDfa(NFAFragment eNfa) {
+      Set<State> startStates = epsilonClosure(eNfa.start);
+      Set<State> acceptStates = Set.of(eNfa.exit);
 
-        stack.push(state);
-        closure.add(state);
+    }
 
-        while (!stack.isEmpty()) {
-          State current = stack.pop();
+    public static LinkedHashSet<State> getStates(NFAFragment eNfa) {
+      LinkedHashSet<State> visited = new LinkedHashSet<>();
+      Deque<State> queue = new ArrayDeque<>();
 
-          // Only epsilon states have outgoing edges that consume no input.
-          // If current consumes input, skip.
-          if (current.symbol != State.EPSILON) {
+      visited.add(eNfa.start);
+      queue.push(eNfa.start);
+
+      while (!queue.isEmpty()) {
+        State current = queue.pop();
+
+        for (State neighbour : new State[] { current.out1, current.out2 }) {
+          if (neighbour != null && !visited.contains(neighbour)) {
+            visited.add(neighbour);
+            queue.push(neighbour);
+          }
+        }
+      }
+
+      return visited;
+    }
+
+    public static LinkedHashSet<Character> getSymbols(NFAFragment eNfa) {
+      Set<State> visited = new HashSet<>();
+      Deque<State> queue = new ArrayDeque<>();
+      LinkedHashSet<Character> symbols = new LinkedHashSet<>();
+
+      visited.add(eNfa.start);
+      symbols.add(eNfa.start.symbol);
+      queue.push(eNfa.start);
+
+      while (!queue.isEmpty()) {
+        State current = queue.pop();
+
+        for (State neighbour : new State[] { current.out1, current.out2 }) {
+          if (neighbour != null && !visited.contains(neighbour)) {
+            symbols.add(neighbour.symbol);
+            visited.add(neighbour);
+            queue.push(neighbour);
+          }
+        }
+      }
+
+      return symbols;
+    }
+
+    /**
+     * {@return true if input is accepted by the given epsilon NFA.}
+     */
+    public static boolean matches(NFAFragment eNfa, String input, boolean verbose) {
+      Set<State> current = epsilonClosure(eNfa.start);
+      StringBuilder verboseOutput = new StringBuilder();
+
+      for (char c : input.toCharArray()) {
+        Set<State> next = new HashSet<>();
+
+        for (State s : current) {
+          // Epsilon states consume no input and were expanded by the closure.
+          if (s.symbol == State.EPSILON || s.symbol != c) {
             continue;
           }
 
-          for (State neighbour : new State[] { current.out1, current.out2 }) {
-            if (neighbour != null && closure.add(neighbour)) {
-              stack.push(neighbour);
+          for (State out : new State[] { s.out1, s.out2 }) {
+            if (out != null) {
+              next.addAll(epsilonClosure(out));
+
+              if (verbose) {
+                verboseOutput.append(c);
+                verboseOutput.append('\n');
+                verboseOutput.append(out.symbol == c);
+                verboseOutput.append('\n');
+              }
             }
           }
         }
 
-        return closure;
-      }
-
-      public static void nfaToDfa(NFAFragment eNfa) {
-        Set<State> startStates = epsilonClosure(eNfa.start);
-        Set<State> acceptStates = Set.of(eNfa.exit);
-
-      }
-
-      public static LinkedHashSet<State> getStates(NFAFragment eNfa) {
-        LinkedHashSet<State> visited = new LinkedHashSet<>();
-        Deque<State> queue = new ArrayDeque<>();
-
-        visited.add(eNfa.start);
-        queue.push(eNfa.start);
-
-        while (!queue.isEmpty()) {
-          State current = queue.pop();
-
-          for (State neighbour : new State[] { current.out1, current.out2 }) {
-            if (neighbour != null && !visited.contains(neighbour)) {
-              visited.add(neighbour);
-              queue.push(neighbour);
-            }
-          }
+        if (next.isEmpty()) {
+          return false;
         }
 
-        return visited;
+        current = next;
       }
 
-      public static LinkedHashSet<Character> getSymbols(NFAFragment eNfa) {
-        Set<State> visited = new HashSet<>();
-        Deque<State> queue = new ArrayDeque<>();
-        LinkedHashSet<Character> symbols = new LinkedHashSet<>();
+      boolean result = current.contains(eNfa.exit);
 
-        visited.add(eNfa.start);
-        symbols.add(eNfa.start.symbol);
-        queue.push(eNfa.start);
+      System.out.println(result);
 
-        while (!queue.isEmpty()) {
-          State current = queue.pop();
+      if (verbose) {
+        System.out.println(verboseOutput.toString());
+      }
 
-          for (State neighbour : new State[] { current.out1, current.out2 }) {
-            if (neighbour != null && !visited.contains(neighbour)) {
-              symbols.add(neighbour.symbol);
-              visited.add(neighbour);
-              queue.push(neighbour);
-            }
-          }
+      return result;
+    }
+  }
+
+  /**
+   * Represents a single NFA state containing a transition symbol and up to two
+   * outgoing transitions.
+   */
+  static class State {
+    public static final char EPSILON = '\u03F5'; // ϵ
+    char symbol; // It is either a character to match or EPSILON
+    State out1; // Outgoing transition 1
+    State out2; // Outgoing transition 2
+
+    public State(char symbol, State out1, State out2) {
+      this.symbol = symbol;
+      this.out1 = out1;
+      this.out2 = out2;
+    }
+
+    public State(char symbol) {
+      this.symbol = symbol;
+      this.out1 = null;
+      this.out2 = null;
+    }
+
+    public Set<State> getTransitions(char c) {
+      Set<State> transitions = new HashSet<>();
+      if (c == this.symbol) {
+        if (out1 != null) {
+          transitions.add(out1);
         }
 
-        return symbols;
+        if (out2 != null) {
+          transitions.add(out2);
+        }
       }
+
+      return transitions;
+    }
+  }
+
+  /**
+   * A sub graph of a NFA with a single entry and exit state.
+   */
+  static class NFAFragment {
+    // The entry state of this NFA fragment.
+    public State start;
+
+    // The dangling exit state of this NFA fragment.
+    public State exit;
+
+    public NFAFragment(State start, State exit) {
+      this.start = start;
+      this.exit = exit;
     }
 
     /**
-     * Represents a single NFA state containing a transition symbol and up to two
-     * outgoing transitions.
+     * {@return character c as an NFA fragment.}
      */
-    static class State {
-      public static final char EPSILON = '\u03F5'; // ϵ
-      char symbol; // It is either a character to match or EPSILON
-      State out1; // Outgoing transition 1
-      State out2; // Outgoing transition 2
+    public static NFAFragment symbol(char c) {
+      State exit = new State(State.EPSILON);
+      State start = new State(c, exit, null);
 
-      public State(char symbol, State out1, State out2) {
-        this.symbol = symbol;
-        this.out1 = out1;
-        this.out2 = out2;
-      }
-
-      public State(char symbol) {
-        this.symbol = symbol;
-        this.out1 = null;
-        this.out2 = null;
-      }
-
-      public Set<State> getTransitions(char c) {
-        Set<State> transitions = new HashSet<>();
-        if (c == this.symbol) {
-          if (out1 != null) {
-            transitions.add(out1);
-          }
-
-          if (out2 != null) {
-            transitions.add(out2);
-          }
-        }
-
-        return transitions;
-      }
+      return new NFAFragment(start, exit);
     }
 
     /**
-     * A sub graph of a NFA with a single entry and exit state.
+     * Concatenates two NFA fragments in sequential order.
      */
-    static class NFAFragment {
-      // The entry state of this NFA fragment.
-      public State start;
+    public static NFAFragment concatenate(NFAFragment a, NFAFragment b) {
+      a.exit.out1 = b.start;
+      a.exit.symbol = State.EPSILON;
 
-      // The dangling exit state of this NFA fragment.
-      public State exit;
-
-      public NFAFragment(State start, State exit) {
-        this.start = start;
-        this.exit = exit;
-      }
-
-      /**
-       * {@return character c as an NFA fragment.}
-       */
-      public static NFAFragment symbol(char c) {
-        State exit = new State(State.EPSILON);
-        State start = new State(c, exit, null);
-
-        return new NFAFragment(start, exit);
-      }
-
-      /**
-       * Concatenates two NFA fragments in sequential order.
-       */
-      public static NFAFragment concatenate(NFAFragment a, NFAFragment b) {
-        a.exit.out1 = b.start;
-        a.exit.symbol = State.EPSILON;
-
-        return new NFAFragment(a.start, b.exit);
-      }
-
-      /**
-       * {@return a new NFA fragment representing the Kleene star of the given
-       * fragment.}
-       */
-      public static NFAFragment star(NFAFragment a) {
-        State f = new State(State.EPSILON);
-        a.exit.out2 = a.start;
-        a.exit.out1 = f;
-        State q = new State(State.EPSILON, a.start, f);
-
-        return new NFAFragment(q, f);
-      }
-
-      /**
-       * {@return a new NFA fragment representing the alternation (OR) of two
-       * fragments.}
-       */
-      public static NFAFragment union(NFAFragment a, NFAFragment b) {
-        State f = new State(State.EPSILON);
-        a.exit.out1 = f;
-        a.exit.symbol = State.EPSILON;
-        b.exit.out1 = f;
-        b.exit.symbol = State.EPSILON;
-        State q = new State(State.EPSILON, a.start, b.start);
-
-        return new NFAFragment(q, f);
-      }
-
-      /**
-       * {@return a new NFA fragment representing the Kleene plus of the given
-       * fragment.}
-       */
-      public static NFAFragment plus(NFAFragment a) {
-        return concatenate(a, star(a));
-      }
+      return new NFAFragment(a.start, b.exit);
     }
 
     /**
-     * Preprocesses regular expressions into postfix notation using the
-     * shunting-yard algorithm.
+     * {@return a new NFA fragment representing the Kleene star of the given
+     * fragment.}
      */
-    static class Parser {
-      // Operator precedence table.
-      private static final HashMap<Character, Integer> PRECEDENCE = new HashMap<>();
-      static {
-        PRECEDENCE.put('*', 3);
-        PRECEDENCE.put('+', 3);
-        PRECEDENCE.put('.', 2);
-        PRECEDENCE.put('|', 1);
-      }
+    public static NFAFragment star(NFAFragment a) {
+      State f = new State(State.EPSILON);
+      a.exit.out2 = a.start;
+      a.exit.out1 = f;
+      State q = new State(State.EPSILON, a.start, f);
 
-      /**
-       * {@return true if op1 has higher or equal precedence than op2.}
-       */
-      private static boolean hasPrecedence(Character op1, Character op2) {
-        int op1Precedence = PRECEDENCE.getOrDefault(op1, 0);
-        int op2Precedence = PRECEDENCE.getOrDefault(op2, 0);
+      return new NFAFragment(q, f);
+    }
 
-        return op1Precedence >= op2Precedence;
+    /**
+     * {@return a new NFA fragment representing the alternation (OR) of two
+     * fragments.}
+     */
+    public static NFAFragment union(NFAFragment a, NFAFragment b) {
+      State f = new State(State.EPSILON);
+      a.exit.out1 = f;
+      a.exit.symbol = State.EPSILON;
+      b.exit.out1 = f;
+      b.exit.symbol = State.EPSILON;
+      State q = new State(State.EPSILON, a.start, b.start);
+
+      return new NFAFragment(q, f);
+    }
+
+    /**
+     * {@return a new NFA fragment representing the Kleene plus of the given
+     * fragment.}
+     */
+    public static NFAFragment plus(NFAFragment a) {
+      return concatenate(a, star(a));
+    }
+  }
+
+  /**
+   * Preprocesses regular expressions into postfix notation using the
+   * shunting-yard algorithm.
+   */
+  static class Parser {
+    // Operator precedence table.
+    private static final HashMap<Character, Integer> PRECEDENCE = new HashMap<>();
+    static {
+      PRECEDENCE.put('*', 3);
+      PRECEDENCE.put('+', 3);
+      PRECEDENCE.put('.', 2);
+      PRECEDENCE.put('|', 1);
+    }
+
+    /**
+     * {@return true if op1 has higher or equal precedence than op2.}
+     */
+    private static boolean hasPrecedence(Character op1, Character op2) {
+      int op1Precedence = PRECEDENCE.getOrDefault(op1, 0);
+      int op2Precedence = PRECEDENCE.getOrDefault(op2, 0);
+
+      return op1Precedence >= op2Precedence;
     }
 
     public static NFAFragment constructNfa(String regex) {
