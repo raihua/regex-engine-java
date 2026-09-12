@@ -65,6 +65,57 @@ public class RegexEngine {
 
       return closure;
     }
+
+    public static void nfaToDfa(NFAFragment eNfa) {
+      Set<State> startStates = epsilonClosure(eNfa.start);
+      Set<State> acceptStates = Set.of(eNfa.exit);
+
+    }
+
+    public static Set<State> getStates(NFAFragment eNfa) {
+      Set<State> visited = new HashSet<>();
+      Deque<State> queue = new ArrayDeque<>();
+
+      visited.add(eNfa.start);
+      queue.push(eNfa.start);
+
+      while (!queue.isEmpty()) {
+        State current = queue.pop();
+
+        for (State neighbour : new State[] {current.out1, current.out2}) {
+          if (neighbour != null && !visited.contains(neighbour)) {
+            visited.add(neighbour);
+            queue.push(neighbour);
+          }
+        }
+      }
+
+      return visited;
+    }
+    
+    public static Set<Character> getSymbols(NFAFragment eNfa) {
+      Set<State> visited = new HashSet<>();
+      Deque<State> queue = new ArrayDeque<>();
+      Set<Character> symbols = new HashSet<>();
+
+      visited.add(eNfa.start);
+      symbols.add(eNfa.start.symbol);
+      queue.push(eNfa.start);
+
+      while (!queue.isEmpty()) {
+        State current = queue.pop();
+
+        for (State neighbour : new State[] {current.out1, current.out2}) {
+          if (neighbour != null && !visited.contains(neighbour)) {
+            symbols.add(neighbour.symbol);
+            visited.add(neighbour);
+            queue.push(neighbour);
+          }
+        }
+      }
+
+      return symbols;
+    }
   }
 
 
