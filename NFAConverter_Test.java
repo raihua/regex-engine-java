@@ -25,10 +25,11 @@ public class NFAConverter_Test {
   }
 
   @Test
-  public void epsilonClosure_starExit_terminatesOnCycle() {
+  public void epsilonClosure_star() {
     RegexEngine.NFAFragment star = RegexEngine.NFAFragment.star(
         RegexEngine.NFAFragment.symbol('a'));
+    Set<RegexEngine.State> expected = Set.of(star.start, star.start.out1, star.exit);
 
-    assertTrue(RegexEngine.NFAConverter.epsilonClosure(star.start).contains(star.exit));
+    assertEquals(expected, RegexEngine.NFAConverter.epsilonClosure(star.start));
   }
 }
