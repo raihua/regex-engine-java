@@ -238,6 +238,49 @@ public class RegexEngine {
       return op1Precedence >= op2Precedence;
     }
 
+    public static NFAFragment constructNfa(String regex) {
+      String postFixRegex = regexToPostfix(regex);
+      
+      Deque<NFAFragment> stack = new ArrayDeque<NFAFragment>();
+      
+      for (char c: postFixRegex.toCharArray()) {
+        NFAFragment a = null;
+        NFAFragment b = null;
+
+        switch (c) {
+          case '*':
+            b = stack.pop();
+            NFAFragment bStar = NFAFragment.star(b);
+            stack.push(bStar);
+            break;
+          case '+':
+            b = stack.pop();
+            NFAFragment bPlus = NFAFragment.plus(b);
+            stack.push(bPlus);
+            break;
+          case '.':
+            b = stack.pop();
+            a = stack.pop();
+            NFAFragment ab = NFAFragment.concatenate(a, b);
+            stack.push(ab);
+            break;
+          case '|':
+            b = stack.pop();
+            a = stack.pop();
+            NFAFragment aOrB = NFAFragment.union(a, b);
+            stack.push(aOrB);
+            break;
+          default:
+            stack.push(NFAFragment.symbol(c));
+            break;
+        }
+      }
+      
+      NFAFragment completeFragment = stack.pop();
+      
+      return completeFragment;
+    }
+
     /**
     * {@return the postfix representation of an implicitly concatenated regex.}
     */

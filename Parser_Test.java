@@ -11,6 +11,37 @@ public class Parser_Test {
         assertEquals(expected, actual);
     }
 
+    @Test 
+    public void constructNfa_assignmentExample() {
+        RegexEngine.NFAFragment a = RegexEngine.NFAFragment.symbol('a');
+        RegexEngine.NFAFragment b = RegexEngine.NFAFragment.symbol('b');
+        RegexEngine.NFAFragment c = RegexEngine.NFAFragment.symbol('c');
+        RegexEngine.NFAFragment bStar = RegexEngine.NFAFragment.star(b);
+        RegexEngine.NFAFragment abStar = RegexEngine.NFAFragment
+            .concatenate(a, bStar);
+        RegexEngine.NFAFragment cPlus = RegexEngine.NFAFragment.plus(c);
+
+        //a.b*|c+
+        RegexEngine.NFAFragment unionABStarCPlus 
+            = RegexEngine.NFAFragment.union(
+            abStar, cPlus);
+
+        
+        String regex = "a.b*|c+";
+        RegexEngine.NFAFragment constructedNfa 
+            = RegexEngine.Parser.constructNfa(regex);
+
+        // TODO: Update the below once a matcher is implemented.
+
+        assertEquals(RegexEngine.NFAConverter.getStates(
+            unionABStarCPlus).size(), 
+            RegexEngine.NFAConverter.getStates(constructedNfa).size());
+        
+        assertEquals(
+            RegexEngine.NFAConverter.getSymbols(unionABStarCPlus),    
+            RegexEngine.NFAConverter.getSymbols(constructedNfa));
+    }
+
     // @Test
     // public void applyExpilicitConcatenationSymbols_symbolsApplied() {
     //     String regex = "ab";
