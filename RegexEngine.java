@@ -38,7 +38,7 @@ public class RegexEngine {
     System.out.println("ready");
     System.out.flush();
 
-    while (sc.hasNextLine()) {
+    while (true) {
       // User regex input
       String testInput = sc.nextLine();
       boolean isMatch = NFAConverter.matches(constructedNFA, testInput, isVerbose);
@@ -233,6 +233,7 @@ public class RegexEngine {
         }
 
         if (next.isEmpty()) {
+          System.out.println(false);
           return false;
         }
 
