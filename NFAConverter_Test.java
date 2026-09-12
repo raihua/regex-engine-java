@@ -1,10 +1,9 @@
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.LinkedHashSet;
 import java.util.Set;
 import org.junit.Test;
-
-import RegexEngine.NFAFragment;
 
 public class NFAConverter_Test {
   @Test
@@ -50,7 +49,7 @@ public class NFAConverter_Test {
         abStar, cPlus);
 
     Set<Character> expected = Set.of(RegexEngine.State.EPSILON, 'a', 'b', 'c');
-    Set<Character> actual = RegexEngine.NFAConverter.getSymbols(
+    LinkedHashSet<Character> actual = RegexEngine.NFAConverter.getSymbols(
         unionABStarCPlus);
     assertEquals(expected, actual);
   }
