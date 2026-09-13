@@ -20,21 +20,26 @@ public class RegexEngine {
     boolean isVerbose = Arrays.asList(args).contains("-v");
     Scanner sc = new Scanner(System.in);
 
+    // Construct the e-Nfa
     String chosenRegex = sc.nextLine();
     NFAFragment constructedNFA = Parser.constructNfa(chosenRegex);
     Enfa enfaCopy = new Enfa(constructedNFA);
+
     if (isVerbose) {
       System.out.println(enfaCopy);
     }
+
     System.out.println("ready");
+
+    // Flush to get rid of new line character
     System.out.flush();
 
     while (true) {
-      // User regex input
       try {
         while (sc.hasNextLine()) {
+          // Get and match with user input
           String testInput = sc.nextLine();
-          boolean isMatch = NFAConverter.matches(constructedNFA, testInput, isVerbose);
+          NFAConverter.matches(constructedNFA, testInput, isVerbose);
         }
       } finally {
         sc.close();
@@ -42,6 +47,9 @@ public class RegexEngine {
     }
   }
 
+  /**
+   * Enfa stores and represents the NFA
+   */
   static class Enfa {
     NFAFragment nfa;
     Map<State, String> states;
@@ -53,6 +61,7 @@ public class RegexEngine {
       this.symbols = NFAConverter.getSymbols(nfa);
       this.states = new LinkedHashMap<>();
 
+      // Build state label keys for states
       int i = 1;
       for (State s : NFAConverter.getStates(nfa)) {
         if (s == nfa.start) {
@@ -67,12 +76,14 @@ public class RegexEngine {
       this.transitionTable = initTransitionTable();
     }
 
+    /** {@return the nfa's transition table.} */
     private Map<State, Map<Character, Set<State>>> initTransitionTable() {
       Map<State, Map<Character, Set<State>>> table = new LinkedHashMap<>();
 
       for (State s : states.keySet()) {
         Map<Character, Set<State>> row = new LinkedHashMap<>();
 
+        // Create a row of character c as key and it's transitions as value
         for (char c : symbols) {
           row.put(c, s.getTransitions(c));
         }
@@ -83,11 +94,17 @@ public class RegexEngine {
       return table;
     }
 
+    /** (non-Javadoc)
+     * @see java.lang.Object#toString()
+     */
     @Override
     public String toString() {
       StringBuilder output = new StringBuilder();
 
+      // Append empty space for symbol first row
       output.append(String.format("%-8s", " "));
+
+      // Build each symbol for first row of input
       for (char c : symbols) {
         String symbolLabel = String.format("%-8s", c);
         output.append(symbolLabel);
@@ -95,6 +112,7 @@ public class RegexEngine {
 
       output.append('\n');
 
+      // Print the state label followed by it's transitions
       for (State s : transitionTable.keySet()) {
         String stateLabel = String.format("%-8s", states.get(s));
         output.append(stateLabel);
@@ -102,6 +120,7 @@ public class RegexEngine {
         for (char c : symbols) {
           Set<State> sTransitions = s.getTransitions(c);
 
+          // Build the set of transititions possible at character c
           for (State sOut : sTransitions) {
             StringBuilder sOutSet = new StringBuilder();
             String nextStateLabel = String.format("%s", states.get(sOut));
@@ -148,12 +167,7 @@ public class RegexEngine {
       return closure;
     }
 
-    public static void nfaToDfa(NFAFragment eNfa) {
-      Set<State> startStates = epsilonClosure(eNfa.start);
-      Set<State> acceptStates = Set.of(eNfa.exit);
-
-    }
-
+    /** {@return all states of eNfa.} */
     public static LinkedHashSet<State> getStates(NFAFragment eNfa) {
       LinkedHashSet<State> visited = new LinkedHashSet<>();
       Deque<State> queue = new ArrayDeque<>();
@@ -175,6 +189,9 @@ public class RegexEngine {
       return visited;
     }
 
+    /**
+     * {@return the list of symbols of the eNfa.} 
+     */
     public static LinkedHashSet<Character> getSymbols(NFAFragment eNfa) {
       Set<State> visited = new HashSet<>();
       Deque<State> queue = new ArrayDeque<>();
@@ -201,6 +218,10 @@ public class RegexEngine {
 
     /**
      * {@return true if input is accepted by the given epsilon NFA.}
+     * 
+     * @param eNfa an epsilon nfa to compare inputs to.
+     * @param input the test input to verify against nfa
+     * @param verbose sets whether additional verbose prints should fire.
      */
     public static boolean matches(NFAFragment eNfa, String input, boolean verbose) {
       Set<State> current = epsilonClosure(eNfa.start);
